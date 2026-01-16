@@ -1,0 +1,169 @@
+# Invoice Extraction Application
+
+An AI-powered document extraction application that processes invoices and extracts structured data using LLM technology.
+
+## 🚀 Features
+
+### Core Functionality
+- **Document Upload**: Drag & drop interface for uploading invoice images (PNG, JPG, PDF)
+- **AI-Powered Extraction**: Uses GPT-4 Vision API to extract structured data from invoices
+- **Real-time Processing**: WebSocket-based real-time updates during document processing
+- **Database Storage**: SQLite database with SalesOrderHeader and SalesOrderDetail tables
+
+### User Interface
+- **Dashboard**: Analytics overview with charts showing order statistics
+- **Order Management**: View, edit, and manage extracted invoice data
+- **Search & Filter**: Search orders by invoice number, customer name, or status
+- **Export**: Export orders to CSV or individual orders to JSON
+- **Audit Trail**: Track all changes made to extracted data
+
+### Advanced Features
+- **Multiple Invoice Templates**: Support for various invoice formats
+- **Confidence Scoring**: AI confidence level for each extraction
+- **Status Workflow**: Pending → Extracted → Verified → Approved → Processed
+- **Batch Processing**: Upload and process multiple documents
+
+## 🏗️ Architecture
+
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│   Next.js       │────▶│   Flask API     │────▶│   SQLite DB     │
+│   Frontend      │◀────│   + SocketIO    │◀────│                 │
+│   (Port 12001)  │     │   (Port 12000)  │     │                 │
+└─────────────────┘     └─────────────────┘     └─────────────────┘
+                               │
+                               ▼
+                        ┌─────────────────┐
+                        │   OpenAI API    │
+                        │   (GPT-4 Vision)│
+                        └─────────────────┘
+```
+
+## 📁 Project Structure
+
+```
+stryker_case_study/
+├── backend/
+│   ├── app.py              # Flask application with API endpoints
+│   ├── database.py         # Database models and operations
+│   ├── document_processor.py # LLM integration for extraction
+│   ├── config.py           # Configuration settings
+│   ├── requirements.txt    # Python dependencies
+│   └── generate_invoices.py # Sample invoice generator
+├── frontend/
+│   ├── src/
+│   │   ├── app/            # Next.js app router pages
+│   │   ├── components/     # React components
+│   │   └── lib/            # API client and utilities
+│   ├── package.json        # Node.js dependencies
+│   └── tailwind.config.ts  # Tailwind CSS configuration
+└── sample_invoices/        # Generated sample invoices
+```
+
+## 🗄️ Database Schema
+
+### SalesOrderHeader
+Mimics typical sales order header structure:
+- Invoice details (number, date, customer ID)
+- Bill To / Ship To addresses
+- Order metadata (salesperson, PO number, terms)
+- Financial summary (subtotal, tax, shipping, total)
+- Processing metadata (status, confidence, timestamps)
+
+### SalesOrderDetail
+Line items for each order:
+- Item number, product code, description
+- Quantity, unit price, discount, line total
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Python 3.10+
+- Node.js 18+
+- OpenAI API key (optional - mock data used if not provided)
+
+### Backend Setup
+```bash
+cd backend
+pip install -r requirements.txt
+python database.py  # Initialize database
+python generate_invoices.py  # Generate sample invoices
+python app.py  # Start server on port 12000
+```
+
+### Frontend Setup
+```bash
+cd frontend
+npm install
+npm run dev  # Start server on port 12001
+```
+
+### Environment Variables
+Create a `.env` file in the backend directory:
+```
+OPENAI_API_KEY=your_api_key_here
+SECRET_KEY=your_secret_key
+```
+
+## 📊 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/health | Health check |
+| POST | /api/upload | Upload and process document |
+| GET | /api/orders | List all orders |
+| GET | /api/orders/:id | Get order details |
+| PUT | /api/orders/:id | Update order |
+| DELETE | /api/orders/:id | Delete order |
+| GET | /api/dashboard/stats | Dashboard statistics |
+| GET | /api/logs | Processing audit logs |
+| GET | /api/export/orders | Export orders to CSV |
+
+## 📈 Scaling Strategies
+
+### 1. Database Migration
+- Migrate from SQLite to PostgreSQL/MySQL
+- Use Amazon RDS or Google Cloud SQL
+- Implement read replicas for scaling reads
+
+### 2. Async Processing Queue
+- Implement Redis/RabbitMQ/SQS for document queue
+- Use Celery workers for distributed processing
+- Enable batch processing for efficiency
+
+### 3. Container Orchestration
+- Deploy using Kubernetes or AWS ECS
+- Horizontal pod autoscaling
+- Load balancing across instances
+
+### 4. CDN & Object Storage
+- Use S3/GCS for document storage
+- CloudFront/Cloud CDN for delivery
+- Presigned URLs for secure access
+
+### 5. LLM API Optimization
+- Response caching for similar documents
+- Batch API calls for efficiency
+- Fallback to local OCR + smaller models
+
+## 🎨 Sample Invoices
+
+Five different invoice templates are included:
+1. **Classic Blue** - Traditional business invoice
+2. **Modern Minimal** - Clean, contemporary design
+3. **Professional Green** - Consulting services invoice
+4. **Retail Orange** - Product/supply invoice
+5. **Medical Purple** - Healthcare supplies invoice
+
+## 📝 License
+
+This project was created as a case study demonstration.
+
+## 🤝 Contributing
+
+This is a demonstration project. For production use, consider:
+- Adding authentication/authorization
+- Implementing rate limiting
+- Adding comprehensive error handling
+- Setting up monitoring and logging
+- Writing unit and integration tests
